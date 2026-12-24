@@ -55,7 +55,7 @@ $$('[data-drag]').forEach(draggable);
   function mark(){q=0;var y=innerHeight*.4,cur=-1;secs.forEach(function(s,i){var r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y)cur=i});links.forEach(function(a,i){a.classList.toggle('on',i===cur);if(i===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
   addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(mark)},{passive:true});
   /* a rolled-up section opens again when you ask for it */
-  $$('.bar-x').forEach(function(b){b.addEventListener('click',function(){var s=b.closest('section'),open=b.getAttribute('aria-expanded')==='true';roll(s,!open)})});
+  $$('.bar-x').forEach(function(b){b.addEventListener('click',function(){var s=b.closest('section'),open=b.getAttribute('aria-expanded')==='true';roll(s,!open)});var h=b.parentNode;h.addEventListener('click',function(e){var s=b.closest('section');if(e.target!==b&&s.classList.contains('rolled'))roll(s,true)})});
   $$('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(){var s=$(a.getAttribute('href'));if(s&&s.classList.contains('rolled'))roll(s,true)})});
 })();
 function roll(s,open){var b=$('.bar-x',s),r=$('.roll',s),t=$('.bar b',s).textContent;b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',(open?'Roll up: ':'Open: ')+t);
@@ -336,7 +336,7 @@ P.Stage($('#swing'),{px:function(w){return w<700?3:4},ms:80,inks:[C.ink,C.ink,C.
     fr=Object.assign({},sh);t0=performance.now();if(!raf)raf=requestAnimationFrame(tick)}
   $$('input',f).forEach(function(i){i.addEventListener('input',calc)});calc();
   P.Stage($('#bell'),{px:function(){return 2},ms:120,draw:function(S,g){var k=S.w/200,r=Math.floor(S.t*2)%4===0&&!RM;g.translate(S.w/2,S.h-92*k);g.scale(k,k);P.telephone(g,{lift:0,shake:r?((Math.floor(S.t*16)%2)?3:-3):0})}});
-  $('#askTerms').addEventListener('click',function(){$('#k-terms').checked=true});
+  $('#askTerms').addEventListener('click',function(){var n=$('#f-note'),t='Please include the guarantee terms.';if(n.value.indexOf(t)<0)n.value=(n.value.trim()?n.value.trim()+'\n':'')+t});
 })();
 
 /* ---------- managers ---------- */
@@ -364,16 +364,38 @@ P.Stage($('#dusk'),{ms:120,back:(function(){var s=P.sky([C.violet,C.violet,C.per
   return function(x,y,b,S){var hz=Math.round(S.h-Math.min(S.h*.16,64)),R=Math.min(S.w*.2,S.h*.2),cx=S.w*(small()?.3:.2),dx=x-cx,dy=y-hz+R*.25;if(y<hz&&dx*dx+dy*dy<R*R){var v=(dy+R)/(R*1.25);return v>b*1.2?C.pink:C.white}return s(x,y,b,S)}})(),
   draw:function(S,g){var hz=S.h-Math.min(S.h*.16,64),m=small();P.poles(g,S,{hz:hz,vx:S.w*(m?.2:.12),side:1,h:Math.min(S.h*.5,m?150:230),reach:S.w*.86,drop:Math.min(S.h*.16,64)*.7})}});
 
+/* ---------- the real screens ---------- */
+(function(){
+  var tabs=$$('#see [role=tab]'),img=$('#seeI'),src=$('#seeS'),box=$('#sp'),run=0;
+  function show(t,focus){if(t.getAttribute('aria-selected')==='true')return;var me=++run,k=t.dataset.k;
+    tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1});if(focus)t.focus();
+    box.setAttribute('aria-labelledby',t.id);$('#seeT').textContent=t.textContent;$('#seeC').textContent=t.dataset.c;
+    var pre=new Image(),go=function(){if(me!==run)return;src.srcset='shots/'+k+'-m.webp';img.src='shots/'+k+'.webp';img.alt=t.dataset.alt;dissolve(img,true,40)};pre.onload=pre.onerror=go;pre.src='shots/'+k+(small()?'-m':'')+'.webp'}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t)});
+    t.addEventListener('keydown',function(e){var d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();show(tabs[(i+d+tabs.length)%tabs.length],true)}})});
+})();
+
 /* ---------- the form ---------- */
 (function(){
-  var form=$('#regForm'),msg=$('#formMsg'),TO='sales@trustpavilion.com';
+  /* READY is true once enquiries.trustpavilion.com has delivered a real test. Until then the visitor's own mail app sends. */
+  var READY=false,POST='https://enquiries.trustpavilion.com',TO='sales@trustpavilion.com';
+  var form=$('#regForm'),msg=$('#formMsg'),bt=$('button[type=submit]',form),E=form.elements,busy=false,id='';
+  function val(k){return E[k].value.trim()}
   function copy(t,b){function no(){b.textContent='Select and copy '+TO}try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'},no)}catch(e){no()}}
-  form.addEventListener('submit',function(e){e.preventDefault();var name=form.elements.name.value.trim(),email=form.elements.email.value.trim(),co=form.elements.company.value.trim();
-    var bad=!name?'name':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)?'email':!co?'company':'';
-    ['name','email','company'].forEach(function(k){form.elements[k].removeAttribute('aria-invalid')});
-    if(bad){msg.className='fm err';msg.textContent='Add your name, a valid work email and your company.';form.elements[bad].setAttribute('aria-invalid','true');form.elements[bad].focus();return}
-    var kind=form.elements.kind.value,note=form.elements.note.value.trim(),text='Name: '+name+'\nEmail: '+email+'\nCompany: '+co+'\nReps on the phone: '+form.elements.size.value+'\nI want: '+kind+(note?'\n\n'+note:'');
-    msg.className='fm';msg.innerHTML='<p><b>Thanks, '+esc(name)+'.</b> One step left: your request is written. Send it from your own email and we reply within one working day.</p><div class="mctl"><a class="btn hot sm" href="mailto:'+TO+'?subject='+encodeURIComponent('Davai, '+kind+', '+co)+'&body='+encodeURIComponent(text)+'">Open email app</a><button class="btn sm" type="button">Copy my request</button><button class="btn sm" type="button">Copy '+TO+'</button></div>';
-    var b=$$('button',msg);b[0].addEventListener('click',function(){copy(text,this)});b[1].addEventListener('click',function(){copy(TO,this)});msg.scrollIntoView({block:'nearest'})});
+  function byMail(lead){
+    var text='Name: '+val('name')+'\nRole: '+val('role')+'\nCompany: '+val('company')+'\nEmail: '+val('email')+'\nReps on the phone: '+val('size')+(val('note')?'\n\n'+val('note'):'');
+    msg.className='fm';msg.innerHTML='<p>'+lead+'</p><div class="mctl"><a class="btn hot sm" href="mailto:'+TO+'?subject='+encodeURIComponent('Demo request: '+val('company')+', '+val('size')+' reps')+'&body='+encodeURIComponent(text)+'">Open my mail app</a><button class="btn sm" type="button">Copy my request</button><button class="btn sm" type="button">Copy '+TO+'</button></div>';
+    var b=$$('button',msg);b[0].addEventListener('click',function(){copy(text,this)});b[1].addEventListener('click',function(){copy(TO,this)});msg.scrollIntoView({block:'nearest'})}
+  function done(){var w=document.createElement('div');w.className='ok';w.tabIndex=-1;w.innerHTML='<h3>Thanks, '+esc(val('name'))+'.</h3><p>Your request is with Camillo. The answer goes to <b>'+esc(val('email'))+'</b> within one working day: times for a demo, or an honest no if it isn\'t the right fit.</p><a class="btn" href="#call">Try an example call meanwhile</a>';form.hidden=true;form.after(w);w.focus({preventScroll:true});$('#wReg').scrollIntoView({block:'start'})}
+  form.addEventListener('submit',function(e){e.preventDefault();if(busy)return;
+    var bad=['name','email','company','role','size'].filter(function(k){var no=k==='email'?!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]{2,}$/.test(val(k)):!val(k);if(no)E[k].setAttribute('aria-invalid','true');else E[k].removeAttribute('aria-invalid');return no});
+    if(bad.length){msg.className='fm err';msg.textContent=bad.length===1&&bad[0]==='email'?'That email address doesn\'t look right.':'Fill in the pink boxes, then press again.';E[bad[0]].focus();return}
+    if(!READY){byMail('<b>One step left, '+esc(val('name'))+'.</b> Your request is written. It leaves from your own mail app, so press send there.');return}
+    busy=true;bt.disabled=true;bt.textContent='Sending';msg.className='fm';msg.textContent='Sending your request.';id=id||(crypto.randomUUID?crypto.randomUUID():'e'+Date.now()+Math.random().toString(36).slice(2));
+    var stop=new AbortController(),t=setTimeout(function(){stop.abort()},15000);
+    fetch(POST,{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,kind:'Demo request',name:val('name'),email:val('email'),company:val('company'),role:val('role'),size:val('size'),note:val('note'),zq_b:val('zq_b')})})
+      .then(function(x){return x.ok?x.json():{ok:false}}).then(function(x){if(!x.ok)throw 0;done()})
+      .catch(function(){byMail('<b>That didn\'t send.</b> Your answers are still here. Press the button to try again, or send it from your own mail app.')})
+      .then(function(){clearTimeout(t);busy=false;bt.disabled=false;bt.textContent='Request a demo'})});
 })();
 })();
