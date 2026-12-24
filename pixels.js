@@ -103,23 +103,30 @@ function cord(g,x0,y0,x1,y1,sag,n,r){
   g.stroke();
 }
 
+var LE=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
+function u32(c){return LE?(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0:(c[0]<<24|c[1]<<16|c[2]<<8|255)>>>0}
+
 /* a small canvas shown at whole-pixel size. draw(px) fills the frame */
 function Stage(cv,o){
-  var S={cv:cv,w:0,h:0,px:3,t:0,vis:false,show:RM?1:0,mx:0,my:0},ctx=cv.getContext('2d'),img=null,off=document.createElement('canvas'),og=off.getContext('2d',{willReadFrequently:true}),last=0,raf=0;
+  var S={cv:cv,w:0,h:0,px:3,t:0,vis:false,show:RM?1:0,mx:0,my:0},ctx=cv.getContext('2d'),img=null,off=document.createElement('canvas'),og=off.getContext('2d',{willReadFrequently:true}),last=0,raf=0,px32,back,was=null;S.ct=-1;
   S.size=function(){
     var W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
-    S.px=o.px?o.px(W):(W<700?2:3);S.w=Math.ceil(W/S.px);S.h=Math.ceil(H/S.px);cv.width=S.w;cv.height=S.h;off.width=S.w;off.height=S.h;img=ctx.createImageData(S.w,S.h);S.frame()};
-  S.frame=function(){if(!img)return;og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,S.w,S.h);o.draw(S,og);
-    var d=img.data,shape=og.getImageData(0,0,S.w,S.h).data,x,y,i=0,k=0,W=S.w,H=S.h,inks=o.inks||INKS,nk=inks.length-1,out=[0,0,0],sh=S.show;
-    for(y=0;y<H;y++){var row=(y&7)*8;for(x=0;x<W;x++,i+=4){var b=B8[row+(x&7)],c;
-      if(shape[i+3]>127){var v=shape[i]/255*nk,f=v|0;if(f<nk&&v-f>b)f++;c=inks[f];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
-      else if(o.back&&(c=o.back(x,y,b,S))){d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
-      else d[i+3]=0;
-      if(sh<1&&B8[((y>>2)&7)*8+((x>>2)&7)]>sh)d[i+3]=0}}
+    S.px=o.px?o.px(W):(W<700?2:3);S.w=Math.ceil(W/S.px);S.h=Math.ceil(H/S.px);cv.width=S.w;cv.height=S.h;off.width=S.w;off.height=S.h;img=ctx.createImageData(S.w,S.h);px32=new Uint32Array(img.data.buffer);back=o.back?new Uint32Array(S.w*S.h):null;S.ct=-1;was=null;S.frame()};
+  /* the sky is only worked out again when the clouds have moved a whole pixel; nothing at all is drawn while nothing moves */
+  S.frame=function(){if(!img)return;
+    var ct=Math.floor(S.t*(o.speed||2.2)),fresh=back&&ct!==S.ct,sh=S.show,sig=(o.sig?o.sig(S):o.back&&o.flat?'':S.t)+'|'+sh+'|'+ct;
+    if(sig===was)return;was=sig;
+    var x,y,k,W=S.w,H=S.h,b,c;
+    if(fresh){S.ct=ct;for(y=0,k=0;y<H;y++){var r0=(y&7)*8;for(x=0;x<W;x++,k++){c=o.back(x,y,B8[r0+(x&7)],S);back[k]=c?u32(c):0}}}
+    if(back)px32.set(back);else px32.fill(0);
+    if(!o.flat){og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,W,H);o.draw(S,og);
+      var shape=og.getImageData(0,0,W,H).data,inks=(o.inks||INKS).map(u32),nk=inks.length-1;
+      for(y=0,k=0;y<H;y++){var row=(y&7)*8;for(x=0;x<W;x++,k++)if(shape[k*4+3]>127){b=B8[row+(x&7)];var v=shape[k*4]/255*nk,f=v|0;if(f<nk&&v-f>b)f++;px32[k]=inks[f]}}}
+    if(sh<1)for(y=0,k=0;y<H;y++)for(x=0;x<W;x++,k++)if(B8[((y>>2)&7)*8+((x>>2)&7)]>sh)px32[k]=0;
     ctx.putImageData(img,0,0)};
   function loop(now){raf=0;if(!S.vis)return;if(now-last>=(o.ms||90)){S.t+=Math.min(.2,(now-last)/1000);last=now;if(S.show<1)S.show=Math.min(1,S.show+.09);S.frame();if(o.still&&S.show>=1&&!S.busy)return}raf=requestAnimationFrame(loop)}
   S.kick=function(){if(!raf&&S.vis&&!RM){raf=requestAnimationFrame(loop)}};
-  new IntersectionObserver(function(e){S.vis=e[0].isIntersecting;if(S.vis){if(RM)S.frame();S.kick()}},{threshold:.02}).observe(cv);
+  new IntersectionObserver(function(e){S.vis=e[0].isIntersecting;if(S.vis){if(RM)S.frame();S.kick()}},{threshold:0}).observe(cv);
   if('ResizeObserver' in window)new ResizeObserver(S.size).observe(cv);else addEventListener('resize',S.size);
   S.size();return S;
 }
@@ -130,7 +137,7 @@ function sky(ramp,horizon,cloudInk,opt){
   opt=opt||{};var n=ramp.length-1;
   return function(x,y,b,S){
     var hz=horizon(S);if(y>=hz)return opt.ground?opt.ground(x,y,b,S,hz):null;
-    var m=clouds(),q=opt.scale||1,vy=hz>CH*1.5*q?y/q:y/hz*(CH-1),lap=Math.floor(vy/CH),cx=Math.floor((x/q+lap*190+S.t*(opt.speed||2.2))%CW),cy=Math.floor(vy)%CH,c=m[cy*CW+cx];
+    var m=clouds(),q=opt.scale||1,vy=hz>CH*1.5*q?y/q:y/hz*(CH-1),lap=Math.floor(vy/CH),cx=Math.floor((x/q+lap*190+S.ct)%CW),cy=Math.floor(vy)%CH,c=m[cy*CW+cx];
     if(c>.34){var lit=c>.62+b*.36?0:c>.42+b*.2?1:2;return lit===0?C.white:lit===1?cloudInk[0]:cloudInk[1]}
     if(c>.1&&c*1.7>b)return cloudInk[1];
     var v=y/hz*n,f=v|0;if(v-f>b)f++;return ramp[f>n?n:f];
