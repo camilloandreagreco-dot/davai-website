@@ -1,0 +1,4 @@
+Fonts in this folder are used under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Inter: The Inter Project Authors, https://github.com/rsms/inter
+Geist Mono: Vercel, https://github.com/vercel/geist-font
+Departure Mono: Helena Zhang, https://departuremono.com
