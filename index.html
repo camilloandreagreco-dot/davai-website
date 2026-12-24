@@ -12,7 +12,7 @@
 <meta property="og:title" content="It's phone time. DAVAI.SI, the AI agent for outbound calling">
 <meta property="og:description" content="You talk. Davai does everything else: the list, the numbers, the notes and the follow-up. No tabs, no typing, no logging.">
 <meta property="og:url" content="https://davai.si/">
-<meta property="og:image" content="https://davai.si/og.png?v=3">
+<meta property="og:image" content="https://davai.si/og.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="It's phone time. A pink telephone standing in a pixel landscape.">
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/departure.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -30,7 +30,7 @@
   <a class="logo" href="#top" aria-label="DAVAI.SI, back to the top">DAVAI<i>.SI</i></a>
   <button class="nav-m" type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav class="nav-l" id="menu" aria-label="Main">
-    <a href="#tax">The tab tax</a><a href="#how">How it works</a><a href="#kit">Built in</a><a href="#call">Take a call</a><a href="#roi">ROI</a><a href="#faq">FAQ</a>
+    <a href="#tax">The tab tax</a><a href="#how">How it works</a><a href="#kit">Built in</a><a href="#call">Take a call</a><a href="#roi">ROI</a><a href="#managers">For managers</a><a href="#faq">FAQ</a>
   </nav>
   <div class="nav-r"><span class="nav-clock" id="clock" aria-hidden="true"></span><a class="nav-in" href="https://davai.trustpavilion.com/">Sign in</a><a class="nav-go" href="#start">Start free trial</a></div>
 </header>
@@ -40,7 +40,7 @@
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="wrap">
     <h1 class="fit" data-fit style="--d:6.081;--m:3.923">It's phone <br class="bm">time.</h1>
-    <div class="hero-r"><div class="hero-s">
+    <div class="hero-r"><div class="hero-s"><p class="kick">The AI agent for outbound calling</p>
       <p>You talk.<br>Davai does everything else.</p>
       <ul class="nots"><li><span class="sr">No </span>Tabs</li><li><span class="sr">No </span>Typing</li><li><span class="sr">No </span>Logging</li></ul>
       <div class="cta"><a class="btn hot" href="#start">Start free trial</a><a class="btn" href="#call">Take a call</a></div>
@@ -188,13 +188,13 @@ Alex</p><div class="mctl"><button class="play" type="button" id="b3p" aria-label
   <div class="wrap pad lg" style="border:0">
     <h2 class="big">Davai means</h2>
     <div class="lg-w" id="lgW" style="--n:4.0">let's go.</div>
-    <div class="lgp" id="lgP" role="group" aria-label="Say it in another language"><button type="button" aria-pressed="true">EN</button><button type="button" aria-pressed="false">FR</button><button type="button" aria-pressed="false">ES</button><button type="button" aria-pressed="false">IT</button><button type="button" aria-pressed="false">RU</button></div>
+    <div class="lgp" id="lgP" role="group" aria-label="Say it in another language"><button type="button" aria-pressed="true">EN</button><button type="button" aria-pressed="false">FR</button><button type="button" aria-pressed="false">ES</button><button type="button" aria-pressed="false">IT</button><button type="button" aria-pressed="false">DE</button></div>
     <p class="lede">And Davai writes the follow-up in the language you spoke with the prospect.</p>
   </div>
 </section>
 
 <section class="sec b-white" id="founder" aria-label="Who made this">
-  <div class="wrap pad fd"><div class="win " id="readme"  data-drag><div class="win-b"><i></i><b>Read me</b></div><div class="win-c"><p>Ten years of phone-first outbound across EMEA. Every feature was tested on real pipeline before it shipped.</p><cite>Camillo Greco, founder. DAVAI.SI by TrustPavilion</cite></div></div></div>
+  <div class="wrap pad fd"><div class="win " id="readme"  data-drag><div class="win-b"><i></i><b>Read me</b></div><div class="win-c"><p>Ten years of phone-first outbound across EMEA. Built by a rep, for reps.</p><cite>Camillo Greco, founder. DAVAI.SI by TrustPavilion</cite></div></div></div>
 </section>
 <div class="edge" style="--a:#fff;--b:var(--ink)" aria-hidden="true"></div>
 
@@ -217,14 +217,14 @@ Alex</p><div class="mctl"><button class="play" type="button" id="b3p" aria-label
       <div class="r2"><div><label for="f-company">Company</label><input id="f-company" name="company" autocomplete="organization" required></div><div><label for="f-size">Reps on the phone</label><select id="f-size" name="size"><option>1 to 5</option><option>6 to 20</option><option>21 to 50</option><option>More than 50</option></select></div></div>
       <fieldset><legend>I want</legend><div class="seg"><label><input type="radio" name="kind" value="Free trial" checked><span>Free trial</span></label><label><input type="radio" name="kind" value="Early access"><span>Early access</span></label><label><input type="radio" name="kind" value="A demo"><span>A demo</span></label><label><input type="radio" name="kind" id="k-terms" value="Guarantee terms"><span>Guarantee terms</span></label></div></fieldset>
       <div><label for="f-note">Anything else (optional)</label><textarea id="f-note" name="note" placeholder="Markets you call, team setup, the tools you use today"></textarea></div>
-      <button class="btn hot" type="submit">Get started</button>
+      <button class="btn hot" type="submit">Write my request</button>
       <div id="formMsg" class="fm" role="status">We reply within one working day.</div>
     </form></div></div>
   </div>
 </section>
 </main>
 <footer class="foot"><div class="wrap"><div class="fr"><span>© 2026 TrustPavilion</span><a href="mailto:sales@trustpavilion.com">sales@trustpavilion.com</a><a href="https://davai.trustpavilion.com/">Sign in</a></div><a class="word" href="#top" aria-label="Back to the top">DAVAI<i>.SI</i></a></div></footer>
-<script src="pixels.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="pixels.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

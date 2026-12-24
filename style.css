@@ -1,6 +1,5 @@
 /* DAVAI.SI · retro computer meets Swiss poster */
 @font-face{font-family:Inter;src:url(fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Inter;src:url(fonts/inter-cyr.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Geist Mono';src:url(fonts/geist-mono.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'Departure Mono';src:url(fonts/departure.woff2) format('woff2');font-weight:400;font-display:swap}
 :root{--ink:#09090b;--white:#fff;--pink:#ffb6df;--violet:#dcdafe;--peri:#babaff;--hot:#ff5bb5;--sky:#a8c8ff;
@@ -390,3 +389,5 @@ input[type=range]::-moz-range-thumb{width:22px;height:28px;border:2px solid var(
 @media (max-width:345px){.nav-go,.nav-r a,.nav-m{padding-left:9px!important;padding-right:9px!important;font-size:12px!important}.logo{font-size:17px!important;padding-left:9px!important;padding-right:4px!important}}
 @media (max-width:760px) and (max-height:720px){#dDavai{top:66%}}
 @media (max-width:760px){.fdl div{grid-template-columns:3.4em 1fr auto;font-size:13px}.fdl div>:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.hero-s .kick{font:500 15px/1.3 var(--mono);letter-spacing:0;margin-bottom:10px}
+@media (max-width:760px),(max-height:760px){.hero-s .kick{font-size:14px;margin-bottom:6px}}
