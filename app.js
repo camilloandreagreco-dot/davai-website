@@ -90,14 +90,16 @@ var tel={lift:0,tilt:0,shake:0,dial:0,ring:0,to:0,spin:0};
   var cv=$('#sky');var geo={x:0,y:0,k:1};
   var birds=[[.1,0],[.13,0],[.155,0]],fly=0;
   function hz(S){return Math.round(S.h*(small()?.8:.84))}
-  var St=P.Stage(cv,{back:P.sky([C.sky,C.sky,C.peri,C.violet,C.pink],hz,[C.violet,C.peri],{ground:function(x,y,b,S,h){return (y-h)/(S.h-h)*1.25>b?C.pink:C.white}}),
+  /* motion of the set; the answer tells whether anything moved */
+  function sig(S){
+      if(!RM){tel.lift+=(tel.to*(small()?15:26)-tel.lift)*.35;tel.tilt=-tel.lift*.006;tel.shake=tel.ring>0?((Math.floor(S.t*11)%2)?1.6:-1.6):0;if(tel.ring>0)tel.ring-=.09;if(tel.spin>0){tel.spin-=.09;tel.dial=tel.spin>.55?tel.dial+.42:tel.dial*.72}else tel.dial*=.7}
+    return [Math.round(tel.lift*4),Math.round(tel.dial*50),tel.shake,tel.ring>0?Math.floor(S.t*11):0,S.w,S.h].join()}
+  var St=P.Stage(cv,{sig:sig,back:P.sky([C.sky,C.sky,C.peri,C.violet,C.pink],hz,[C.violet,C.peri],{ground:function(x,y,b,S,h){return (y-h)/(S.h-h)*1.25>b?C.pink:C.white}}),
     draw:function(S,g){
       var h=hz(S),m=small();
       if(m){var gap=$('.phone-gap').getBoundingClientRect(),c0=cv.getBoundingClientRect();var gy=(gap.top-c0.top)/S.px,gh=gap.height/S.px;geo.k=Math.min(S.w*.8/184,gh*.94/190);geo.x=S.w*.53;geo.y=gy+gh-89*geo.k+2;h=Math.round(gy+gh*.72)}
       else{geo.k=Math.min(S.w*.31/184,S.h*.6/178);geo.x=S.w*.475;geo.y=S.h*.955-89*geo.k}
-      /* motion of the set */
-      if(!RM){tel.lift+=(tel.to*(small()?15:26)-tel.lift)*.35;tel.tilt=-tel.lift*.006;tel.shake=tel.ring>0?((Math.floor(S.t*11)%2)?1.6:-1.6):0;if(tel.ring>0)tel.ring-=.09;if(tel.spin>0){tel.spin-=.09;tel.dial=tel.spin>.55?tel.dial+.42:tel.dial*.72}else tel.dial*=.7}
-      P.poles(g,S,{hz:h,vx:geo.x-10*geo.k,side:-1,h:m?S.h*.2:S.h*(innerHeight<761?.3:.5),reach:S.w*(m?.5:.455),drop:(S.h-h)*(m?.3:.8)});
+      P.poles(g,S,{hz:h,vx:geo.x-10*geo.k,side:-1,h:m?S.h*.2:S.h*(innerHeight<761?.2:.34),reach:S.w*(m?.5:.455),drop:(S.h-h)*(m?.3:.8)});
       if(tel.ring>0){g.strokeStyle=P.grey(0);g.lineWidth=2;for(var i=0;i<3;i++)[-1,1].forEach(function(s){g.beginPath();var a=s>0?0:Math.PI;g.arc(geo.x+s*62*geo.k,geo.y-58*geo.k,(24+i*9+(Math.floor(S.t*11)%2)*3)*geo.k,a-.5,a+.5);g.stroke()})}
       g.save();g.translate(geo.x,geo.y);g.scale(geo.k,geo.k);P.cord(g,-88,78,-66+tel.lift*.2,-36-tel.lift*.75,34,12,4.6);P.telephone(g,tel);g.restore();
     }});
@@ -111,13 +113,15 @@ var tel={lift:0,tilt:0,shake:0,dial:0,ring:0,to:0,spin:0};
   S.hold=(function(){return function(ms){var ep=S.ep;return new Promise(function(res,rej){var left=ms,l=performance.now();(function f(){if(ep!==S.ep)return rej('stop');var n=performance.now();if((S.vis||Sv.vis)&&!S.paused)left-=Math.min(140,n-l);l=n;if(left<=0)res();else setTimeout(f,Math.min(50,Math.max(10,left)))})()})}})();
   pz.addEventListener('click',function(){S.paused=!S.paused;pz.textContent=S.paused?'Play':'Pause';osc.talk(false)});
   var first=true;
+  /* each line fills in as the words are said */
+  function ready(k){k={a:'inv',c:'mail',log:'log'}[k];if(k){li[k].classList.remove('wait');dissolve(li[k],true)}}
   S.loop(async function(){
     Object.keys(li).forEach(function(k){li[k].classList.add('wait')});pl.classList.remove('down');say.innerHTML='';sec=0;T.textContent='00:00';clk=0;tel.to=0;
-    st.textContent='Calling from your phone';tel.spin=1;await S.hold(first?900:1200);tel.ring=1.3;first=false;await S.hold(1500);tel.to=1;clk=1;sec=126;T.textContent='02:06';st.textContent='Listening to your side';
-    await S.hold(500);osc.talk(true);await speak(S,say,'So [Tuesday at three|a] works for you?',150);osc.talk(false);await S.hold(1000);
-    osc.talk(true);await speak(S,say,"Perfect. I'll [email you|b] the [case study.|c]",150);osc.talk(false);await S.hold(900);
+    st.textContent='Calling from your phone';tel.spin=1;await S.hold(first?350:1200);tel.ring=1.3;await S.hold(first?700:1500);tel.to=1;clk=1;sec=126;T.textContent='02:06';st.textContent='Listening to your side';
+    await S.hold(first?150:500);first=false;osc.talk(true);await speak(S,say,'So [Tuesday at three|a] works for you?',150,ready);osc.talk(false);await S.hold(1000);
+    osc.talk(true);await speak(S,say,"Perfect. I'll [email you|b] the [case study.|c]",150,ready);osc.talk(false);await S.hold(900);
     tel.to=0;clk=0;st.textContent='You hung up. Getting it ready';await S.hold(800);
-    for(var k of ['inv','mail','log']){li[k].classList.remove('wait');dissolve(li[k],true);await S.hold(420)}
+    ready('log');await S.hold(420);
     st.textContent='Ready. Press play';await S.hold(2200);pl.classList.add('down');await S.hold(260);pl.classList.remove('down');st.textContent='Opened in your mail app';await S.hold(4200);
   });
 })();
@@ -250,10 +254,10 @@ var LONG="Hi Giulia,\n\nThanks for your time today. The invite for Tuesday at 15
     P.Stage($('#gTel'),{px:function(){return 2},ms:110,draw:function(S,g){var k=Math.min(S.w/210,S.h/186);if(t.ring){t.shake=(Math.floor(S.t*10)%2)?2:-2;t.dial=Math.max(0,1.6-S.t*.9)}g.translate(S.w/2,S.h-90*k);g.scale(k,k);P.telephone(g,t)}});
     opts.innerHTML='<button class="btn hot" type="button" id="gDial">Call Giulia</button><p class="lbl" style="text-align:center;margin-top:6px">Your goal: book the meeting</p>';
     $('#gDial').addEventListener('click',ring);
-    B.innerHTML='<div class="ga"><h4>Before you dial</h4><p style="font-weight:600;font-size:19px;letter-spacing:-.03em;line-height:1.2;margin:6px 0">Esempio Software just opened an office in Turin.</p><p class="hd" style="margin:0">Giulia R., Head of Operations. Mobile found. No calls yet.</p></div><div class="ga"><h4>Next steps</h4><p style="margin-top:6px">Say a time, a document or a follow-up. Davai picks it out.</p></div><div class="ga" style="background:var(--violet)"><h4>Seven ways this call can end</h4><div class="ends">'+OR.map(function(k){return '<span'+(found[k]?' class="got">'+EN[k]:'>?')+'</span>'}).join('')+'</div></div>';
+    B.innerHTML='<div class="ga"><h3>Before you dial</h3><p style="font-weight:600;font-size:19px;letter-spacing:-.03em;line-height:1.2;margin:6px 0">Esempio Software just opened an office in Turin.</p><p class="hd" style="margin:0">Giulia R., Head of Operations. Mobile found. No calls yet.</p></div><div class="ga"><h3>Next steps</h3><p style="margin-top:6px">Say a time, a document or a follow-up. Davai picks it out.</p></div><div class="ga" style="background:var(--violet)"><h3>Seven ways this call can end</h3><div class="ends">'+OR.map(function(k){return '<span'+(found[k]?' class="got">'+EN[k]:'>?')+'</span>'}).join('')+'</div></div>';
   }
   function ring(){st.textContent='Ringing';if(window._gt)window._gt.ring=1;wait('Calling from your phone');
-    B.innerHTML='<div class="ga"><h4>Your side, written down</h4><canvas class="osc" id="gO" aria-hidden="true"></canvas><p id="gTr" style="min-height:4.2em;font-weight:500"></p></div><div class="ga"><h4>Next steps it picks out</h4><div class="chips" id="gC" style="margin-top:9px"></div></div>';osc=Osc($('#gO'));
+    B.innerHTML='<div class="ga"><h3>Your side, written down</h3><canvas class="osc" id="gO" aria-hidden="true"></canvas><p id="gTr" style="min-height:4.2em;font-weight:500"></p></div><div class="ga"><h3>Next steps it picks out</h3><div class="chips" id="gC" style="margin-top:9px"></div></div>';osc=Osc($('#gO'));
     later(1500,function(){subs.innerHTML='';note('Connected');st.textContent='00:00';clk=setInterval(function(){sec++;st.textContent=mm2(sec)},1000);step('p_pick')})}
   function step(k){if(k.indexOf('END:')===0)return end(k.slice(4));busy=false;var n=T[k];
     if(n.w==='R'&&n.o.length>1){opts.innerHTML=n.o.map(function(o,i){return '<button class="gopt" type="button" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+esc(plain(o[0]))+'</span></button>'}).join('');$$('.gopt',opts).forEach(function(b){b.addEventListener('click',function(){pick(n,n.o[+b.getAttribute('data-i')])})})}
@@ -280,10 +284,10 @@ var LONG="Hi Giulia,\n\nThanks for your time today. The invite for Tuesday at 15
         else if(a[0]==='mail'){var sh=false,tx=D.l;el.innerHTML=row('Follow-up to Giulia',D.doc,'<button class="play" type="button" aria-label="Open the email in your mail app">'+PLAY+'</button>')+'<textarea class="mailp" aria-label="The follow-up email" spellcheck="false"></textarea><div class="mctl"><button class="btn sm" type="button">Say “Make it shorter”</button></div>';var ta=$('textarea',el),bt=$('.btn',el);ta.value=tx;ta.style.height='214px';
           bt.addEventListener('click',function(){sh=!sh;var go=function(){ta.value=sh?D.s:D.l;ta.style.height=sh?'150px':'214px'};if(RM)go();else dissolve(ta,false,16).then(function(){go();dissolve(ta,true,22)});bt.textContent=sh?'Bring the long one back':'Say “Make it shorter”'});
           $('.play',el).addEventListener('click',function(){done(this,el,'Opened in your mail app. You press send')})}
-        else{el.innerHTML='<h4>'+(a[1]?'Giulia named Marco. Found.':'Likely owners at Esempio Software')+'</h4><div class="pv" style="border:0;box-shadow:none;padding:4px 0 0">'+[['Marco B.','Head of Procurement'],['Chiara L.','Chief Financial Officer']].map(function(p,i){return '<div class="ln"><div><b>'+p[0]+'</b><small>'+p[1]+'</small></div><button class="btn sm'+(i?'':' hot')+'" type="button">Show number, 5 credits</button></div>'}).join('')+'</div>';$$('.btn',el).forEach(function(b){b.addEventListener('click',function(){var s=document.createElement('span');s.textContent='+39 3** *** *552';b.replaceWith(s);dissolve(s,true)})})}
+        else{el.innerHTML='<h3>'+(a[1]?'Giulia named Marco. Found.':'Likely owners at Esempio Software')+'</h3><div class="pv" style="border:0;box-shadow:none;padding:4px 0 0">'+[['Marco B.','Head of Procurement'],['Chiara L.','Chief Financial Officer']].map(function(p,i){return '<div class="ln"><div><b>'+p[0]+'</b><small>'+p[1]+'</small></div><button class="btn sm'+(i?'':' hot')+'" type="button">Show number, 5 credits</button></div>'}).join('')+'</div>';$$('.btn',el).forEach(function(b){b.addEventListener('click',function(){var s=document.createElement('span');s.textContent='+39 3** *** *552';b.replaceWith(s);dissolve(s,true)})})}
         dissolve(el,true,50)});
       B.insertAdjacentHTML('beforeend','<div class="ga" style="background:var(--violet)">'+row('Call logged','Automatically','<span class="tick">'+OK+'</span>')+'</div>');
-      opts.innerHTML='<div class="gend"><p class="lbl">'+(isNew?'New ending':'Ending')+', '+OR.filter(function(k){return found[k]}).length+' of 7</p><b>'+EN[base]+'</b><div class="b2"><span>Old way</span><i class="meter old"><i style="width:100%"></i></i><b>'+D.min+' min</b></div><div class="b2"><span>With Davai</span><i class="meter"><i style="width:4%"></i></i><b>10 s</b></div><p class="hd lbl" style="margin-top:6px">Admin around this call, our estimate.</p><div class="mctl"><button class="btn hot sm" type="button" id="gAg">Call again</button></div></div>';
+      opts.innerHTML='<div class="gend"><p class="lbl">'+(isNew?'New ending':'Ending')+', '+OR.filter(function(k){return found[k]}).length+' of 7</p><b>'+EN[base]+'</b><div class="b2"><span>Old way</span><i class="meter old"><i style="width:100%"></i></i><b>'+D.min+' min</b></div><div class="b2"><span>With Davai</span><i class="meter"><i style="width:4%"></i></i><b>10 s</b></div><p class="hd lbl" style="margin-top:6px">Admin around this call, our estimate.</p><div class="mctl"><button class="btn hot sm" type="button" id="gAg">Call again</button><a class="btn sm" href="#wReg">Request a demo</a></div></div>';
       $('#gAg').addEventListener('click',start);
       if(small()){var y=$('#gA').getBoundingClientRect();if(y.top>innerHeight*.55)scrollTo({top:scrollY+y.top-innerHeight*.5,behavior:RM?'auto':'smooth'})}
     })}
@@ -292,7 +296,7 @@ var LONG="Hi Giulia,\n\nThanks for your time today. The invite for Tuesday at 15
   $('#gRe').addEventListener('click',start);
   document.addEventListener('keydown',function(e){if(!/^[1-3]$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;var r=opts.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;var b=$$('.gopt',opts)[+e.key-1];if(b){e.preventDefault();b.click()}});
   ends();start();
-  P.Stage($('#gSky'),{ms:130,back:P.sky([C.sky,C.sky,C.sky,C.violet],function(S){return S.h},[C.violet,C.peri],{scale:1.6,speed:3}),draw:function(){}});
+  P.Stage($('#gSky'),{ms:130,speed:3,flat:true,back:P.sky([C.sky,C.sky,C.sky,C.violet],function(S){return S.h},[C.violet,C.peri],{scale:1.6,speed:3}),draw:function(){}});
 })();
 
 /* ---------- two reps ---------- */
@@ -360,25 +364,35 @@ P.Stage($('#swing'),{px:function(w){return w<700?3:4},ms:80,inks:[C.ink,C.ink,C.
 })();
 
 /* ---------- dusk ---------- */
-P.Stage($('#dusk'),{ms:120,back:(function(){var s=P.sky([C.violet,C.violet,C.peri,C.pink,C.hot],function(S){return Math.round(S.h-Math.min(S.h*.16,64))},[C.pink,C.peri],{scale:1.3,speed:1.6,ground:function(x,y,b,S,hz){var v=(y-hz)/(S.h-hz);return v>.72+b*.3?C.ink:v+.18>b?C.peri:C.hot}});
+P.Stage($('#dusk'),{ms:120,speed:1.6,sig:function(S){return S.w+','+S.h},back:(function(){var s=P.sky([C.violet,C.violet,C.peri,C.pink,C.hot],function(S){return Math.round(S.h-Math.min(S.h*.16,64))},[C.pink,C.peri],{scale:1.3,speed:1.6,ground:function(x,y,b,S,hz){var v=(y-hz)/(S.h-hz);return v>.72+b*.3?C.ink:v+.18>b?C.peri:C.hot}});
   return function(x,y,b,S){var hz=Math.round(S.h-Math.min(S.h*.16,64)),R=Math.min(S.w*.2,S.h*.2),cx=S.w*(small()?.3:.2),dx=x-cx,dy=y-hz+R*.25;if(y<hz&&dx*dx+dy*dy<R*R){var v=(dy+R)/(R*1.25);return v>b*1.2?C.pink:C.white}return s(x,y,b,S)}})(),
   draw:function(S,g){var hz=S.h-Math.min(S.h*.16,64),m=small();P.poles(g,S,{hz:hz,vx:S.w*(m?.2:.12),side:1,h:Math.min(S.h*.5,m?150:230),reach:S.w*.86,drop:Math.min(S.h*.16,64)*.7})}});
 
-/* ---------- the real screens ---------- */
+/* ---------- the real screens: press what blinks ---------- */
 (function(){
-  var tabs=$$('#see [role=tab]'),img=$('#seeI'),src=$('#seeS'),box=$('#sp'),run=0;
-  function show(t,focus){if(t.getAttribute('aria-selected')==='true')return;var me=++run,k=t.dataset.k;
+  var tabs=$$('#see [role=tab]'),img=$('#seeI'),src=$('#seeS'),box=$('#sp'),spot=$('#spot'),lab=$('span',spot),go=$('#seeGo'),tour=$('#tour'),cur=0,run=0;
+  function file(k,m){return 'shots/'+k+(m?'-m':'')+'.webp?v=2'}
+  function load(k){return new Promise(function(r){var i=new Image();i.onload=i.onerror=r;i.src=file(k,small())})}
+  function place(){var t=tabs[cur],q=t.getAttribute(small()?'data-m':'data-d').split(' ');spot.hidden=q.length<4;if(spot.hidden)return;
+    ['left','top','width','height'].forEach(function(p,i){spot.style[p]=q[i]+'%'});spot.classList.toggle('low',+q[1]<14);spot.classList.toggle('rt',+q[0]+q[2]/2>60);lab.textContent=t.dataset.p}
+  function words(){var t=tabs[cur],last=cur===tabs.length-1;$('#seeN').textContent=cur+1;$('#seeT').textContent=t.getAttribute('aria-label');$('#seeC').textContent=t.dataset.c;go.textContent=last?'Request a demo':'Next'}
+  function show(i,focus){if(i===cur)return;var me=++run,t=tabs[i];cur=i;spot.hidden=true;
     tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1});if(focus)t.focus();
-    box.setAttribute('aria-labelledby',t.id);$('#seeT').textContent=t.textContent;$('#seeC').textContent=t.dataset.c;
-    var pre=new Image(),go=function(){if(me!==run)return;src.srcset='shots/'+k+'-m.webp';img.src='shots/'+k+'.webp';img.alt=t.dataset.alt;dissolve(img,true,40)};pre.onload=pre.onerror=go;pre.src='shots/'+k+(small()?'-m':'')+'.webp'}
-  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t)});
-    t.addEventListener('keydown',function(e){var d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();show(tabs[(i+d+tabs.length)%tabs.length],true)}})});
+    box.setAttribute('aria-labelledby',t.id);words();
+    if(small()){var y=tour.getBoundingClientRect().top;if(y<40||y>90)scrollTo({top:scrollY+y-56,behavior:RM?'auto':'smooth'})}
+    load(t.dataset.k).then(function(){if(me!==run)return;src.srcset=file(t.dataset.k,true);img.src=file(t.dataset.k);img.alt=t.dataset.alt;dissolve(img,true,34).then(function(){if(me===run)place()});if(tabs[i+1])load(tabs[i+1].dataset.k)})}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i)});
+    t.addEventListener('keydown',function(e){var d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();show((i+d+tabs.length)%tabs.length,true)}})});
+  spot.addEventListener('click',function(){show(cur+1);tabs[cur].focus({preventScroll:true})});
+  go.addEventListener('click',function(e){if(cur<tabs.length-1){e.preventDefault();show(cur+1)}});
+  words();place();addEventListener('resize',place);
+  var near=false;onView(box,function(v){if(v&&!near){near=true;load(tabs[1].dataset.k)}},.05);
 })();
 
 /* ---------- the form ---------- */
 (function(){
   /* READY is true once enquiries.trustpavilion.com has delivered a real test. Until then the visitor's own mail app sends. */
-  var READY=true,POST='https://enquiries.trustpavilion.com',TO='sales@trustpavilion.com';
+  var READY=false,POST='https://enquiries.trustpavilion.com',TO='sales@trustpavilion.com';
   var form=$('#regForm'),msg=$('#formMsg'),bt=$('button[type=submit]',form),E=form.elements,busy=false,id='';
   function val(k){return E[k].value.trim()}
   function copy(t,b){function no(){b.textContent='Select and copy '+TO}try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'},no)}catch(e){no()}}
@@ -387,6 +401,7 @@ P.Stage($('#dusk'),{ms:120,back:(function(){var s=P.sky([C.violet,C.violet,C.per
     msg.className='fm';msg.innerHTML='<p>'+lead+'</p><div class="mctl"><a class="btn hot sm" href="mailto:'+TO+'?subject='+encodeURIComponent('Demo request: '+val('company')+', '+val('size')+' reps')+'&body='+encodeURIComponent(text)+'">Open my mail app</a><button class="btn sm" type="button">Copy my request</button><button class="btn sm" type="button">Copy '+TO+'</button></div>';
     var b=$$('button',msg);b[0].addEventListener('click',function(){copy(text,this)});b[1].addEventListener('click',function(){copy(TO,this)});msg.scrollIntoView({block:'nearest'})}
   function done(){var w=document.createElement('div');w.className='ok';w.tabIndex=-1;w.innerHTML='<h3>Thanks, '+esc(val('name'))+'.</h3><p>Your request is with Camillo. The answer goes to <b>'+esc(val('email'))+'</b> within one working day: times for a demo, or an honest no if it isn\'t the right fit.</p><a class="btn" href="#call">Try an example call meanwhile</a>';form.hidden=true;form.after(w);w.focus({preventScroll:true});$('#wReg').scrollIntoView({block:'start'})}
+  form.noValidate=true;
   form.addEventListener('submit',function(e){e.preventDefault();if(busy)return;
     var bad=['name','email','company','role','size'].filter(function(k){var no=k==='email'?!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]{2,}$/.test(val(k)):!val(k);if(no)E[k].setAttribute('aria-invalid','true');else E[k].removeAttribute('aria-invalid');return no});
     if(bad.length){msg.className='fm err';msg.textContent=bad.length===1&&bad[0]==='email'?'That email address doesn\'t look right.':'Fill in the pink boxes, then press again.';E[bad[0]].focus();return}
