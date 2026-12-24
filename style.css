@@ -409,3 +409,4 @@ input[type=range]::-moz-range-thumb{width:22px;height:28px;border:2px solid var(
 @media (max-width:760px){.stabs{flex-wrap:wrap;gap:0}.stabs button{flex:1 1 40%;margin:0 -2px -2px 0;padding:0 8px;font-size:16px}#see .win{box-shadow:5px 5px 0 var(--hot)}#sp{background:var(--peri);padding:16px 0}#sp img{width:min(78%,320px);margin:0 auto;border:2px solid var(--ink)}.scap{display:block;margin-top:22px}.scap .btn{margin-top:18px;width:100%}
 .nx ol{max-width:none}.pin{height:220vh}}
 @media (min-width:761px) and (max-width:1000px){.nx{grid-column:1/13}.nx ol{max-width:none}.eg #wReg{grid-column:1/13}}
+.foot .co{max-width:34em;font-size:13px}@media (max-width:760px){.foot .co{flex-basis:100%}}

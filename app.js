@@ -378,7 +378,7 @@ P.Stage($('#dusk'),{ms:120,back:(function(){var s=P.sky([C.violet,C.violet,C.per
 /* ---------- the form ---------- */
 (function(){
   /* READY is true once enquiries.trustpavilion.com has delivered a real test. Until then the visitor's own mail app sends. */
-  var READY=false,POST='https://enquiries.trustpavilion.com',TO='sales@trustpavilion.com';
+  var READY=true,POST='https://enquiries.trustpavilion.com',TO='sales@trustpavilion.com';
   var form=$('#regForm'),msg=$('#formMsg'),bt=$('button[type=submit]',form),E=form.elements,busy=false,id='';
   function val(k){return E[k].value.trim()}
   function copy(t,b){function no(){b.textContent='Select and copy '+TO}try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'},no)}catch(e){no()}}
