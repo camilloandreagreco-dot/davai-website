@@ -376,10 +376,10 @@ P.Stage($('#dusk'),{ms:120,speed:1.6,sig:function(S){return S.w+','+S.h},back:(f
 /* ---------- the real screens: press what blinks ---------- */
 (function(){
   var tabs=$$('#see [role=tab]'),img=$('#seeI'),src=$('#seeS'),box=$('#sp'),spot=$('#spot'),lab=$('span',spot),go=$('#seeGo'),tour=$('#tour'),cur=0,run=0;
-  function file(k,m){return 'shots/'+k+(m?'-m':'')+'.webp?v=2'}
+  function file(k,m){return 'shots/'+k+(m?'-m':'')+'.webp?v=3'}
   function load(k){return new Promise(function(r){var i=new Image();i.onload=i.onerror=r;i.src=file(k,small())})}
   function place(){var t=tabs[cur],q=t.getAttribute(small()?'data-m':'data-d').split(' ');spot.hidden=q.length<4;if(spot.hidden)return;
-    ['left','top','width','height'].forEach(function(p,i){spot.style[p]=q[i]+'%'});spot.classList.toggle('low',+q[1]<14);spot.classList.toggle('rt',+q[0]+q[2]/2>60);lab.textContent=t.dataset.p}
+    ['left','top','width','height'].forEach(function(p,i){spot.style[p]=q[i]+'%'});spot.classList.toggle('low',+q[1]<14);spot.classList.toggle('rt',+q[0]+q[2]/2>60);lab.textContent=small()&&t.dataset.pm||t.dataset.p}
   function words(){var t=tabs[cur],last=cur===tabs.length-1;$('#seeN').textContent=cur+1;$('#seeT').textContent=t.getAttribute('aria-label');$('#seeC').textContent=t.dataset.c;go.textContent=last?'Request a demo':'Next'}
   function show(i,focus){if(i===cur)return;var me=++run,t=tabs[i];cur=i;spot.hidden=true;
     tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1});if(focus)t.focus();
