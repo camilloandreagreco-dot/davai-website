@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 var B8=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(function(v){return (v+.5)/64});
-var C={ink:[9,9,11],white:[255,255,255],pink:[255,182,223],violet:[220,218,254],peri:[186,186,255],hot:[255,91,181],sky:[168,200,255]};
+var C={ink:[9,9,11],white:[255,255,255],soft:[243,223,189],violet:[221,231,244],peri:[147,179,236],hot:[255,90,31],sky:[168,205,247]};
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 function smooth(a,b,v){v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)}
@@ -130,7 +130,7 @@ function Stage(cv,o){
   if('ResizeObserver' in window)new ResizeObserver(S.size).observe(cv);else addEventListener('resize',S.size);
   S.size();return S;
 }
-var INKS=[C.ink,C.ink,C.hot,C.hot,C.pink,C.white];
+var INKS=[C.ink,C.ink,C.hot,C.hot,C.soft,C.white];
 
 /* sky ramp + clouds, used as the back of a stage. ramp from the top to the horizon */
 function sky(ramp,horizon,cloudInk,opt){
