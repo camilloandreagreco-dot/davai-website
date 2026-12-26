@@ -452,3 +452,5 @@ input[name=mult]:disabled+span{color:#5b5b66;background:#ececf0;cursor:not-allow
 @media (max-width:760px){.dyt{grid-template-columns:repeat(3,1fr)}.dyt button{min-height:56px;padding:7px 9px}.dyt button:nth-child(4){border-left:0}.dyt button:nth-child(n+4){border-top:2px solid var(--ink)}.dyt b{font-size:20px}.dyt span{font-size:13.5px}
 .dyb{display:block}.dyc{font-size:36cqw;margin-bottom:-.02em}.dyl p{min-height:5.4em;font-size:17px;margin-bottom:16px}.dyl h3{font-size:29px;min-height:1.96em;display:flex;align-items:flex-end}
 .pu{display:block}.pug{border-right:0;border-bottom:2px solid var(--ink)}.pun{font-size:104px}.pul li{display:block;min-height:0}.pul span{display:block;margin-top:5px}}
+@media (max-width:370px){.pv .ln>span{white-space:normal;flex:0 1 auto}.pv .ln>div{min-width:0}.pv .ln .btn{padding:0 9px;font-size:14px;white-space:normal;flex:0 1 auto}}
+.pv s{overflow-wrap:anywhere;min-width:0}
