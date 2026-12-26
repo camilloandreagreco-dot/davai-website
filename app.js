@@ -344,8 +344,6 @@ P.Stage($('#swing'),{px:function(w){return w<700?3:4},ms:80,inks:[C.ink,C.ink,C.
     $$('input[type=range]',f).forEach(function(i){i.style.setProperty('--f',((i.value-i.min)/(i.max-i.min)*100)+'%')});
     fr=Object.assign({},sh);t0=performance.now();if(!raf)raf=requestAnimationFrame(tick)}
   $$('input',f).forEach(function(i){i.addEventListener('input',function(){if(i.id==='r-calls')wish.calls=+i.value;if(i.name==='mult')wish.mult=+i.value;calc()})});calc();
-  P.Stage($('#bell'),{px:function(){return 2},ms:120,draw:function(S,g){var k=S.w/200,r=Math.floor(S.t*2)%4===0&&!RM;g.translate(S.w/2,S.h-92*k);g.scale(k,k);P.telephone(g,{lift:0,shake:r?((Math.floor(S.t*16)%2)?3:-3):0})}});
-  $('#askTerms').addEventListener('click',function(){var n=$('#f-note'),t='Please include the guarantee terms.';if(n.value.indexOf(t)<0)n.value=(n.value.trim()?n.value.trim()+'\n':'')+t});
 })();
 
 /* ---------- managers ---------- */
