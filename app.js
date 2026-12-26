@@ -12,6 +12,8 @@ var OK='<svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"
 
 /* ---------- pixel icons, drawn as text ---------- */
 var IC={
+talk:['................','.....XXXXX......','.....X...X......','.....X.X.X......','.....X...X......','.....X.X.X......','.....X...X......','...X.X.X.X.X....','...X.X...X.X....','...X.XXXXX.X....','...X.......X....','...XX.....XX....','....XXXXXXX.....','.......X........','.......X........','....XXXXXXX.....'],
+msg:['................','.XXXXXXXXXX.....','.X........X.....','.X.XXXXXX.X.....','.X........XXXXX.','.X.XXXX...X...X.','.X........X.X.X.','.XX.XXXXXXX...X.','..X.X.X.XXX.X.X.','..XX..X.......X.','..X...XXXXXX.XX.','...........X.X..','...........XX...','............X...','................','................'],
 list:['................','.XXXXXXXXXXXX...','.X..........X...','.X.XX.XXXXX.X...','.X..........X...','.X.XX.XXXX..X...','.X..........X...','.X.XX.XXXXX.X...','.X.......XXXXX..','.X.XX.XXX..X....','.X......X..X..X.','.X.XX.X.X.XXXX..','.X......X..X....','.XXXXXXXXXXXXX..','................','................'],
 brief:['................','..XXXXXXXXXXX...','..X.........X...','..X.XXXX....X...','..X.X..X.XX.X...','..X.X..X....X...','..X.XXXX.XX.X...','..X.........X...','..X.XXXXXXX.X...','..X.........X...','..X.XXXXX...X...','..X.........X...','..X.XXXXXXX.X...','..X.........X...','..XXXXXXXXXXX...','................'],
 map:['................','.....XXXXX......','.....X...X......','.....X...X......','.....XXXXX......','.......X........','.......X........','..XXXXXXXXXXX...','..X....X....X...','..X....X....X...','XXXXX.XXXXX.XXXX','X...X.XXXXX.X..X','X...X.XXXXX.X..X','XXXXX.XXXXX.XXXX','................','................'],
@@ -66,7 +68,7 @@ function Osc(cv,opt){
   var g=cv.getContext('2d'),w,h,vis=false,amp=0,to=0,t=0,last=0,raf=0,px=3;opt=opt||{};
   function size(){w=Math.ceil(cv.clientWidth/px)||100;h=Math.ceil(cv.clientHeight/px)||20;cv.width=w;cv.height=h;draw()}
   function draw(){g.fillStyle='#09090b';g.fillRect(0,0,w,h);g.fillStyle='#3a3a55';for(var x=0;x<w;x+=8)for(var y=(h>>1)%8;y<h;y+=8)g.fillRect(x,y,1,1);for(x=0;x<w;x+=2)g.fillRect(x,h>>1,1,1);
-    g.fillStyle=opt.col||'#ff5bb5';var py=null;for(x=0;x<w;x++){var u=x/w,e=Math.sin(u*Math.PI),s=Math.sin(x*.31+t*9)*.5+Math.sin(x*.83-t*13)*.3+Math.sin(x*.11+t*4)*.45+(Math.random()-.5)*.35;
+    g.fillStyle=opt.col||'#ff5a1f';var py=null;for(x=0;x<w;x++){var u=x/w,e=Math.sin(u*Math.PI),s=Math.sin(x*.31+t*9)*.5+Math.sin(x*.83-t*13)*.3+Math.sin(x*.11+t*4)*.45+(Math.random()-.5)*.35;
       var v=Math.round(h/2+s*e*amp*h*.46*(.55+.45*Math.sin(t*5+u*7)));v=Math.max(1,Math.min(h-2,v));if(py==null)py=v;g.fillRect(x,Math.min(py,v),1,Math.abs(v-py)+2);py=v}}
   function loop(n){raf=0;if(!vis)return;if(n-last>55){t+=.055;last=n;amp+=(to-amp)*.35;draw();if(to===0&&amp<.01){amp=0;draw();return}}raf=requestAnimationFrame(loop)}
   function kick(){if(!raf&&vis&&!RM)raf=requestAnimationFrame(loop)}
@@ -94,7 +96,7 @@ var tel={lift:0,tilt:0,shake:0,dial:0,ring:0,to:0,spin:0};
   function sig(S){
       if(!RM){tel.lift+=(tel.to*(small()?15:26)-tel.lift)*.35;tel.tilt=-tel.lift*.006;tel.shake=tel.ring>0?((Math.floor(S.t*11)%2)?1.6:-1.6):0;if(tel.ring>0)tel.ring-=.09;if(tel.spin>0){tel.spin-=.09;tel.dial=tel.spin>.55?tel.dial+.42:tel.dial*.72}else tel.dial*=.7}
     return [Math.round(tel.lift*4),Math.round(tel.dial*50),tel.shake,tel.ring>0?Math.floor(S.t*11):0,S.w,S.h].join()}
-  var St=P.Stage(cv,{sig:sig,back:P.sky([C.sky,C.sky,C.peri,C.violet,C.pink],hz,[C.violet,C.peri],{ground:function(x,y,b,S,h){return (y-h)/(S.h-h)*1.25>b?C.pink:C.white}}),
+  var St=P.Stage(cv,{sig:sig,back:P.sky([C.sky,C.sky,C.peri,C.violet,C.soft],hz,[C.violet,C.peri],{ground:function(x,y,b,S,h){return (y-h)/(S.h-h)*1.25>b?C.soft:C.white}}),
     draw:function(S,g){
       var h=hz(S),m=small();
       if(m){var gap=$('.phone-gap').getBoundingClientRect(),c0=cv.getBoundingClientRect();var gy=(gap.top-c0.top)/S.px,gh=gap.height/S.px;geo.k=Math.min(S.w*.8/184,gh*.94/190);geo.x=S.w*.53;geo.y=gy+gh-89*geo.k+2;h=Math.round(gy+gh*.72)}
@@ -132,7 +134,7 @@ var tel={lift:0,tilt:0,shake:0,dial:0,ring:0,to:0,spin:0};
 /* ---------- sixty of a hundred ---------- */
 (function(){var cv=$('#dots'),g=cv.getContext('2d'),N=10,c=16,n=RM?60:0;cv.width=cv.height=N*c;
   var ph=['..XXXXXXXXX..','.XXXXXXXXXXX.','.XX..XXX..XX.','.....XXX.....','...XXXXXXX...','..XXX...XXX..','..XX.....XX..','.XXX.....XXX.','.XXXX...XXXX.','.XXXXXXXXXXX.','.XXXXXXXXXXX.'];
-  function draw(){g.clearRect(0,0,N*c,N*c);for(var i=0;i<100;i++){var x=(i%N)*c+1,y=Math.floor(i/N)*c+2,off=i<n;g.fillStyle=off?'#babaff':'#09090b';ph.forEach(function(r,yy){for(var xx=0;xx<13;xx++)if(r[xx]==='X')g.fillRect(x+xx,y+yy,1,1)});if(off){g.fillStyle='#ff5bb5';for(var k=0;k<12;k++){g.fillRect(x+k,y+k-1,2,1);g.fillRect(x+12-k,y+k-1,2,1)}}}}
+  function draw(){g.clearRect(0,0,N*c,N*c);for(var i=0;i<100;i++){var x=(i%N)*c+1,y=Math.floor(i/N)*c+2,off=i<n;g.fillStyle=off?'#93b3ec':'#09090b';ph.forEach(function(r,yy){for(var xx=0;xx<13;xx++)if(r[xx]==='X')g.fillRect(x+xx,y+yy,1,1)});if(off){g.fillStyle='#ff5a1f';for(var k=0;k<12;k++){g.fillRect(x+k,y+k-1,2,1);g.fillRect(x+12-k,y+k-1,2,1)}}}}
   draw();var go=false;onView(cv,function(v){if(v&&!go&&!RM){go=true;(function f(){n+=2;draw();if(n<60)setTimeout(f,45)})()}},.4)})();
 
 /* ---------- the tab tax: windows pile up as you scroll ---------- */
@@ -156,7 +158,7 @@ var tel={lift:0,tilt:0,shake:0,dial:0,ring:0,to:0,spin:0};
     $('.win-b i',d).addEventListener('pointerdown',function(e){e.stopPropagation();nag(d)});return d});
   var nags=['You have unsaved notes: "giulia tue 3pm??"','Reminder: the forecast is due today, 17:00','Your manager: any update on Milan??','Call Sofia back Thu 9!!'],ni=0;
   function nag(from){var n=document.createElement('div');n.className='win nag';var r=desk.getBoundingClientRect(),f=from.getBoundingClientRect();n.style.left=P.clamp(f.left-r.left+30,8,r.width-280)+'px';n.style.top=P.clamp(f.top-r.top+30,90,r.height-170)+'px';n.innerHTML='<div class="win-b"><i></i><b>Wait</b></div><div class="win-c"><p>'+esc(nags[ni++%nags.length])+'</p><button class="btn sm" type="button" tabindex="-1">OK</button></div>';desk.appendChild(n);$('button',n).addEventListener('click',function(){n.remove()});draggable(n);$$('.nag',desk).slice(0,-3).forEach(function(x){x.remove()})}
-  if(small())els.forEach(function(d,i){if(i%2)$('.win-b',d).style.background='#ffb6df'});
+  if(small())els.forEach(function(d,i){if(i%2)$('.win-b',d).style.background='#f3dfbd'});
   var shown=0,closed=false,secs=0,target=0,raf=0;
   function clock(){raf=0;var d=target-secs;if(Math.abs(d)<1)secs=target;else secs+=d*.2+(d>0?.5:-.5);hud.textContent=m1(secs);if(secs!==target)raf=requestAnimationFrame(clock)}
   function goTo(t){target=t;if(RM){secs=t;hud.textContent=m1(t)}else if(!raf)raf=requestAnimationFrame(clock)}
@@ -181,7 +183,7 @@ var tel={lift:0,tilt:0,shake:0,dial:0,ring:0,to:0,spin:0};
 var LONG="Hi Giulia,\n\nThanks for your time today. The invite for Tuesday at 15:00 is on its way. Here is the case study I mentioned, so your team can read it before we speak.\n\nSee you Tuesday,\nAlex",SHORT="Hi Giulia,\n\nInvite for Tuesday at 15:00 on its way. Case study here.\n\nSee you then,\nAlex";
 (function(){
   var b=$('#b1b'),t=$('#b1t'),on=0;b.addEventListener('click',function(){clearTimeout(on);b.classList.add('go');$('span',b).textContent='Calling Giulia';t.textContent='Your own phone rings out. No dialer.';on=setTimeout(function(){b.classList.remove('go');$('span',b).textContent='+39 3** *** *417';t.textContent='Try it. The number is the button.'},2600)});
-  var o=Osc($('#b2o'),{col:'#a8c8ff'}),s=$('#b2s'),c=$('#b2c'),LB={a:'Tue 15:00',b:'Follow-up',c:'Case study'},TX="[Tuesday at three|a] works. I'll [send you|b] the [case study.|c]";
+  var o=Osc($('#b2o'),{col:'#a8cdf7'}),s=$('#b2s'),c=$('#b2c'),LB={a:'Tue 15:00',b:'Follow-up',c:'Case study'},TX="[Tuesday at three|a] works. I'll [send you|b] the [case study.|c]";
   if(RM){s.innerHTML=words(TX);$$('mark',s).forEach(function(m){m.classList.add('on')});c.innerHTML='<span>Tue 15:00</span><span>Follow-up</span><span>Case study</span>'}
   else{var S=Tale($('#b2'));S.loop(async function(){c.innerHTML='';s.innerHTML='';await S.hold(700);o.talk(true);await speak(S,s,TX,210,function(k){c.insertAdjacentHTML('beforeend','<span>'+LB[k]+'</span>');dissolve(c.lastChild,true)});o.talk(false);await S.hold(4200)})}
   var m=$('#b3m'),p=$('#b3p'),v=$('#b3s'),h=$('#b3t'),sh=false;
@@ -189,24 +191,53 @@ var LONG="Hi Giulia,\n\nThanks for your time today. The invite for Tuesday at 15
   p.addEventListener('click',function(){h.textContent='In real life this opens in your own mail app, ready to send. You press send.';p.innerHTML=OK;setTimeout(function(){p.innerHTML=PLAY},2200)});
 })();
 
-/* ---------- built in: eight items, one window ---------- */
+/* ---------- one calling day: six moments that usually slip ---------- */
+(function(){
+  function ln(a,b,c){return '<div class="ln"><div><b>'+a+'</b>'+(b?'<small>'+b+'</small>':'')+'</div>'+(c?'<span>'+c+'</span>':'')+'</div>'}
+  var D=[
+   ['08:30','The day','Your day, in one line.','Every working morning one line says what is due. No list to go through.','Good morning',ln('Due today: 2 call-backs, 1 task','Press it and the list opens')+ln('Sofia R.','Brezzalink','10:30')+ln('Marco B.','Esempio Software','15:00')],
+   ['10:30','The call-back','You said half past ten. It is.','The call-back comes up by itself, on whatever page you are. If you are on a call, it waits for you to hang up.','Call-back due',ln('Sofia R., Brezzalink','You agreed on Thursday, 10:30','Due now')+'<div class="chips"><span>Call</span><span>Move</span></div>'],
+   ['11:40','The connection','The Wi-Fi drops. You don\'t.','In a camp, somebody Davai has just checked still rings. The result saves itself when you are back online.','No connection',ln('Marco B.','Checked 6 minutes ago','Rings')+ln('Meeting booked','Kept on this device','Saved 11:52')],
+   ['14:05','The team','Two reps press Next.','One list, the whole team on it. Next never gives one person to two reps.','Next in the queue',ln('You','','Giulia R.')+ln('Luca','','Chiara L.')+ln('The same person twice','','Never')],
+   ['15:20','The no','“Please don\'t call me again.”','Mark it once. It holds on every saved record of that person, for every rep in your company.','Do not contact',ln('Paolo V.','Dentrova Labs','Do not contact')+ln('Next','Goes past them, for everybody')+ln('Call and Message','','Off')],
+   ['17:30','The day off','Off tomorrow? Covered.','Your manager gives your call-backs to a colleague in one press. They come up there at their hour.','Tasks',ln('2 call-backs, 1 task','Yours, for tomorrow')+ln('Now with Luca','One press, and you both see it','Undo')]];
+  var T=$('#dyT'),c=$('#dyC'),h=$('#dyH'),x=$('#dyX'),nm=$('#dyN'),v=$('#dyV'),pn=$('#dyP'),st=$('#dyS'),cur=-1,auto=!RM,run=0;
+  T.innerHTML=D.map(function(d,i){return '<button type="button" role="tab" id="dy'+i+'" aria-controls="dyP" tabindex="-1" aria-selected="false"><b>'+d[0]+'</b><span>'+d[1]+'</span></button>'}).join('');
+  var bs=$$('button',T);
+  function mins(t){return +t.slice(0,2)*60+ +t.slice(3)}
+  function hhmm(m){m=Math.round(m);return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+  function show(i){if(i===cur)return;var d=D[i],me=++run,from=cur<0?mins(d[0]):mins(c.textContent),to=mins(d[0]),k=0;cur=i;
+    bs.forEach(function(b,n){b.setAttribute('aria-selected',String(n===i));b.tabIndex=n===i?0:-1;b.classList.toggle('past',n<i)});pn.setAttribute('aria-labelledby','dy'+i);
+    h.textContent=d[2];x.textContent=d[3];nm.textContent=d[4];v.innerHTML=d[5];dissolve(v,true,26);
+    if(RM||from===to){c.textContent=d[0];return}(function f(){if(me!==run)return;k++;c.textContent=k>=12?d[0]:hhmm(from+(to-from)*k/12);if(k<12)setTimeout(f,38)})()}
+  function halt(){auto=false;st.textContent='Play'}
+  bs.forEach(function(b,i){b.addEventListener('click',function(){halt();show(i)})});
+  T.addEventListener('keydown',function(e){var k=e.key,n=k==='ArrowRight'?(cur+1)%6:k==='ArrowLeft'?(cur+5)%6:k==='Home'?0:k==='End'?5:-1;if(n<0)return;e.preventDefault();halt();show(n);bs[n].focus()});
+  st.addEventListener('click',function(){auto=!auto;st.textContent=auto?'Pause':'Play';if(auto)show((cur+1)%6)});
+  show(0);if(RM){st.hidden=true;return}
+  var S=Tale($('#dy'));S.loop(async function(){await S.hold(500);if(!auto)return;var at=cur;await S.hold(4600);if(auto&&cur===at)show((cur+1)%6)});
+})();
+
+/* ---------- built in: ten items, one window ---------- */
 (function(){
   var L=[
    ['list','Need a list? Ask.','Say who you want. Numbers come from your own Lusha account. No credits spent until you say go.','<p class="q">“Heads of Operations at software companies in Milan. With mobiles.”</p><div class="ln"><b>Plan ready</b><span>0 credits spent</span></div><div class="ln"><b>Giulia R.</b><span>+39 3** *** *417</span></div><div class="ln"><b>Marco B.</b><span>+39 3** *** *147</span></div><div class="ln"><div>and 48 more</div><button class="btn hot sm" type="button" data-a="go">Go</button></div>'],
    ['brief','Briefed before you dial.','Who they are, what just happened there and a first line to open with.','<p class="q">Esempio Software, Milan, 180 people</p><div class="ln"><div><b>New office in Turin</b><small>12 Dec, their own news page</small></div></div><div class="ln"><div><b>Davai suggests</b><small>“You just opened Turin. Who runs operations there?”</small></div></div>'],
+   ['msg','Where they answer.','Email, WhatsApp, SMS, LinkedIn or Telegram. Davai writes it, your own app opens, you send it.','<div class="ln" style="border:0"><b>Email</b><span>Opens ready written</span></div><div class="ln"><b>WhatsApp</b><span>Opens ready written</span></div><div class="ln"><b>SMS</b><span>Opens ready written</span></div><div class="ln"><b>LinkedIn</b><span>Copied, ready to paste</span></div><div class="ln"><b>Telegram</b><span>Copied, ready to paste</span></div>'],
    ['map','Wrong person? Found.','See who else matters at the company. Names and titles cost nothing.','<div class="ln" style="border:0"><div><b>Giulia R.</b><small>Head of Operations</small></div><span>Not my budget</span></div><div class="ln"><div><b>Marco B.</b><small>Head of Procurement</small></div><button class="btn hot sm" type="button" data-a="num">Show number, 5 credits</button></div><div class="ln"><div><b>Chiara L.</b><small>Chief Financial Officer</small></div><button class="btn sm" type="button" data-a="num">Show number, 5 credits</button></div>'],
    ['back','Callbacks that happen.','Say “Thursday at nine”. It lands in your tasks.','<p class="q">“Thursday at nine, talk then.”</p><div class="ln"><div><b>Call Sofia R.</b><small>Brezzalink. In your tasks</small></div><span>Thu 09:00</span></div>'],
    ['log','Logged in Davai. Automatically.','Every call and every follow-up on one timeline. Nobody types.','<div class="ln" style="border:0"><b>Call, 02:14, meeting booked</b><span>09:02</span></div><div class="ln"><b>Invite, Tue 15:00</b><span>09:03</span></div><div class="ln"><b>Email opened in your mail app</b><span>09:03</span></div><div class="ln"><b>Fields typed</b><span style="font-size:34px">0</span></div>'],
-   ['doc','The right document.','Your case studies and decks, linked from your own library.','<div class="ln" style="border:0"><s>Case_Study_final_v7_FINAL.ppt</s><span>38 MB</span></div><div class="ln"><s>Case study (1) (2).doc</s><span>9 May</span></div><div class="ln" style="background:var(--pink);margin:0 -16px -16px;padding:10px 16px"><div><b>Case study, Milan</b><small>Linked in the follow-up to Giulia</small></div><span>Yes</span></div>'],
+   ['doc','The right document.','Your case studies and decks, linked from your own library.','<div class="ln" style="border:0"><s>Case_Study_final_v7_FINAL.ppt</s><span>38 MB</span></div><div class="ln"><s>Case study (1) (2).doc</s><span>9 May</span></div><div class="ln" style="background:var(--soft);margin:0 -16px -16px;padding:10px 16px"><div><b>Case study, Milan</b><small>Linked in the follow-up to Giulia</small></div><span>Yes</span></div>'],
    ['camp','Call Camps.','One live queue for the team, with targets and rankings.','<div class="ln" style="border:0"><b>Q1 push, Milan</b><span>Live, 4 reps</span></div>'+[['Anna',64],['You',59],['Luca',54],['Sara',37]].map(function(r,i){return '<div class="ln"><span style="width:5em;white-space:nowrap;text-align:left">'+(i+1)+' '+r[0]+'</span><i class="meter'+(r[0]==='You'?'':' old')+'"><i style="width:'+(r[1]/64*100)+'%"></i></i><span style="width:2em">'+r[1]+'</span></div>'}).join('')+'<div class="ln"><b>Team target</b><span>214 / 250</span></div>'],
-   ['radar','Back from an event with calls to make.','Davai finds the events. You capture the people. They land in a Call Camp of their own.','<div class="ln" style="border:0"><div><b>Outbound Floor Milano</b><small>Corvalto is speaking. Your account</small></div><span>12 Mar</span></div><div class="ln"><div><b>Badge, card or QR code</b><small>One photo at the stand, one voice note</small></div><span>Captured</span></div><div class="ln"><div><b>31 people to call</b><small>In the event\'s own Call Camp</small></div><span>Ready</span></div>']];
+   ['talk','Set up by talking.','Say who you sell to. Davai builds the set-up and shows every change before you save it.','<p class="q">“I sell HR software. I want HR directors in Italy, 200 people and up.”</p><div class="ln"><b>Who</b><span>HR directors</span></div><div class="ln"><b>Where</b><span>Italy</span></div><div class="ln"><b>Size</b><span>200 people and up</span></div><div class="ln"><b>Ready for you to check</b><span>0 forms</span></div>'],
+   ['radar','Back from an event with calls to make.','Davai finds the events. You capture the people. They land in a Call Camp of their own.','<div class="ln" style="border:0"><div><b>Outbound Floor Milano</b><small>Corvalto is speaking. Your account</small></div><span>12 Mar</span></div><div class="ln"><div><b>Badge, card or QR code</b><small>One photo at the stand, one voice note</small></div><span>Captured</span></div><div class="ln"><div><b>The speakers\' slide</b><small>One photo, a list of names to tick</small></div><span>6 names</span></div><div class="ln"><div><b>31 people to call</b><small>In the event\'s own Call Camp</small></div><span>Ready</span></div>']];
   var fl=$('#fl'),fv=$('#fv'),cur=-1,home=fv.parentNode;
   fl.innerHTML=L.map(function(l,i){return '<button type="button" data-i="'+i+'" aria-pressed="false">'+icon(l[0])+'<span>'+l[1]+'</span></button>'}).join('');
   var bs=$$('button',fl);
   function place(){if(small()){if(fv.previousElementSibling!==bs[cur])bs[cur].after(fv)}else if(fv.parentNode!==home)home.appendChild(fv)}
   function show(i,anim){if(i===cur)return;var before=bs[i].getBoundingClientRect().top;cur=i;bs.forEach(function(b,k){b.setAttribute('aria-pressed',String(k===i))});fv.innerHTML='<p>'+L[i][2]+'</p><div class="pv">'+L[i][3]+'</div>';place();if(anim){if(small()){var d=bs[i].getBoundingClientRect().top-before;if(d)scrollBy({top:d,behavior:'instant'})}dissolve($('.pv',fv),true)}}
   fl.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b)show(+b.getAttribute('data-i'),true)});
-  fv.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var s=document.createElement('span');s.textContent=b.getAttribute('data-a')==='go'?'50 ready to call':'+39 3** *** *147';s.style.cssText='background:var(--pink);padding:8px';b.replaceWith(s);dissolve(s,true)});
+  fv.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var s=document.createElement('span');s.textContent=b.getAttribute('data-a')==='go'?'50 ready to call':'+39 3** *** *147';s.style.cssText='background:var(--soft);padding:8px';b.replaceWith(s);dissolve(s,true)});
   addEventListener('resize',place);show(0);
 })();
 
@@ -314,7 +345,7 @@ var LONG="Hi Giulia,\n\nThanks for your time today. The invite for Tuesday at 15
 })();
 
 /* ---------- the belief: a handset left hanging ---------- */
-P.Stage($('#swing'),{px:function(w){return w<700?3:4},ms:80,inks:[C.ink,C.ink,C.pink,C.pink,C.white],draw:function(S,g){
+P.Stage($('#swing'),{px:function(w){return w<700?3:4},ms:80,inks:[C.ink,C.ink,C.soft,C.soft,C.white],draw:function(S,g){
   var m=small(),a=RM?.12:Math.sin(S.t*1.5)*.12,k=m?Math.min(S.w/262,S.h/330):Math.min(S.w/330,S.h/250),len=m?S.h*.94-150*k:S.h*.2,px=S.w*(m?.62:.875);
   g.save();g.translate(px,-6);g.rotate(a);g.lineWidth=Math.max(1.6,2*k);g.strokeStyle=P.grey(m?.66:0);g.beginPath();var tn=Math.max(3,Math.round(len/(8.5*k))),st=tn*14;for(var i=0;i<=st;i++){var u=i/st,q=u*tn*Math.PI*2,y=u*(len+6*k),x=Math.sin(q)*6*k;if(i)g.lineTo(x,y+Math.cos(q)*3.4*k);else g.moveTo(x,y)}g.stroke();
   g.translate(0,len+58*k);g.rotate(Math.PI/2+a*.6);g.scale(k*1.05,k*1.05);P.handset(g);g.restore()}});
@@ -352,8 +383,8 @@ P.Stage($('#swing'),{px:function(w){return w<700?3:4},ms:80,inks:[C.ink,C.ink,C.
   function r(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span><span>'+x[2]+'</span></div>'}
   el.innerHTML=LF.slice(0,6).map(r).join('');i=6;
   if(!RM){var vis=false;onView(el,function(v){vis=v});setInterval(function(){if(!vis)return;el.insertAdjacentHTML('afterbegin',r(LF[i++%LF.length]));dissolve(el.firstChild,true);while(el.children.length>7)el.lastChild.remove()},2300)}
-  var one=$('#one');$$('[data-w]',one).forEach(function(b){b.style.width=b.getAttribute('data-w')+'%'});
-  if(!RM){var d=false;onView(one,function(v){if(!v||d)return;d=true;var k=0;(function f(){k++;var p=k/12;$$('[data-n]',one).forEach(function(e){e.textContent=Math.round(e.getAttribute('data-n')*p)});$$('[data-w]',one).forEach(function(b){b.style.width=b.getAttribute('data-w')*p+'%'});if(k<12)setTimeout(f,55)})()},.35)}
+  [$('#one'),$('#push')].forEach(function(one){$$('[data-w]',one).forEach(function(b){b.style.width=b.getAttribute('data-w')+'%'});
+  if(!RM){var d=false;onView(one,function(v){if(!v||d)return;d=true;var k=0;(function f(){k++;var p=k/12;$$('[data-n]',one).forEach(function(e){e.textContent=Math.round(e.getAttribute('data-n')*p)});$$('[data-w]',one).forEach(function(b){b.style.width=b.getAttribute('data-w')*p+'%'});if(k<12)setTimeout(f,55)})()},.35)}});
 })();
 
 /* ---------- let's go, five ways ---------- */
@@ -367,8 +398,8 @@ P.Stage($('#swing'),{px:function(w){return w<700?3:4},ms:80,inks:[C.ink,C.ink,C.
 })();
 
 /* ---------- dusk ---------- */
-P.Stage($('#dusk'),{ms:120,speed:1.6,sig:function(S){return S.w+','+S.h},back:(function(){var s=P.sky([C.violet,C.violet,C.peri,C.pink,C.hot],function(S){return Math.round(S.h-Math.min(S.h*.16,64))},[C.pink,C.peri],{scale:1.3,speed:1.6,ground:function(x,y,b,S,hz){var v=(y-hz)/(S.h-hz);return v>.72+b*.3?C.ink:v+.18>b?C.peri:C.hot}});
-  return function(x,y,b,S){var hz=Math.round(S.h-Math.min(S.h*.16,64)),R=Math.min(S.w*.2,S.h*.2),cx=S.w*(small()?.3:.2),dx=x-cx,dy=y-hz+R*.25;if(y<hz&&dx*dx+dy*dy<R*R){var v=(dy+R)/(R*1.25);return v>b*1.2?C.pink:C.white}return s(x,y,b,S)}})(),
+P.Stage($('#dusk'),{ms:120,speed:1.6,sig:function(S){return S.w+','+S.h},back:(function(){var s=P.sky([C.violet,C.violet,C.peri,C.soft,C.hot],function(S){return Math.round(S.h-Math.min(S.h*.16,64))},[C.soft,C.peri],{scale:1.3,speed:1.6,ground:function(x,y,b,S,hz){var v=(y-hz)/(S.h-hz);return v>.72+b*.3?C.ink:v+.18>b?C.peri:C.hot}});
+  return function(x,y,b,S){var hz=Math.round(S.h-Math.min(S.h*.16,64)),R=Math.min(S.w*.2,S.h*.2),cx=S.w*(small()?.3:.2),dx=x-cx,dy=y-hz+R*.25;if(y<hz&&dx*dx+dy*dy<R*R){var v=(dy+R)/(R*1.25);return v>b*1.2?C.soft:C.white}return s(x,y,b,S)}})(),
   draw:function(S,g){var hz=S.h-Math.min(S.h*.16,64),m=small();P.poles(g,S,{hz:hz,vx:S.w*(m?.2:.12),side:1,h:Math.min(S.h*.5,m?150:230),reach:S.w*.86,drop:Math.min(S.h*.16,64)*.7})}});
 
 /* ---------- the real screens: press what blinks ---------- */
@@ -407,7 +438,7 @@ P.Stage($('#dusk'),{ms:120,speed:1.6,sig:function(S){return S.w+','+S.h},back:(f
   form.noValidate=true;
   form.addEventListener('submit',function(e){e.preventDefault();if(busy)return;
     var bad=['name','email','company','role','size'].filter(function(k){var no=k==='email'?!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]{2,}$/.test(val(k)):!val(k);if(no)E[k].setAttribute('aria-invalid','true');else E[k].removeAttribute('aria-invalid');return no});
-    if(bad.length){msg.className='fm err';msg.textContent=bad.length===1&&bad[0]==='email'?'That email address doesn\'t look right.':'Fill in the pink boxes, then press again.';E[bad[0]].focus();return}
+    if(bad.length){msg.className='fm err';msg.textContent=bad.length===1&&bad[0]==='email'?'That email address doesn\'t look right.':'Fill in the coloured boxes, then press again.';E[bad[0]].focus();return}
     if(!READY){byMail('<b>One step left, '+esc(val('name'))+'.</b> Your request is written. It leaves from your own mail app, so press send there.');return}
     busy=true;bt.disabled=true;bt.textContent='Sending';msg.className='fm';msg.textContent='Sending your request.';id=id||(crypto.randomUUID?crypto.randomUUID():'e'+Date.now()+Math.random().toString(36).slice(2));
     var stop=new AbortController(),t=setTimeout(function(){stop.abort()},15000);
